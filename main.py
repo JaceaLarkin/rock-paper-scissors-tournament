@@ -78,30 +78,26 @@ def round_result(a, b):
     return "win" if (a, b) in (("r", "s"), ("s", "p"), ("p", "r")) else "loss"
 
 
-def play_series(a, b, number, speed):
-    """Play five matches, update both players, and display the series result."""
-    score = {"win": 0, "loss": 0, "tie": 0}
+def play_series(a, b, number, speed, play_counts):
+    """Play one match for a pair and update round and series records."""
     names = {"r": "Rock", "p": "Paper", "s": "Scissors"}
     print(f"\nSERIES {number}: {a.name} vs. {b.name}")
-    for match in range(1, 6):
-        ap, bp = a.get_play(match), b.get_play(match)
-        result = round_result(ap, bp)
-        other = {"win": "loss", "loss": "win", "tie": "tie"}[result]
-        a.record_round(result)
-        b.record_round(other)
-        score[result] += 1
-        outcome = "It's a tie!" if result == "tie" else f"{(a if result == 'win' else b).name} wins!"
-        print(f"Match {match}: {a.name} ({names[ap]}) vs. {b.name} ({names[bp]}) - {outcome}")
-        time.sleep(speed)
-
-    result = "win" if score["win"] > score["loss"] else "loss" if score["win"] < score["loss"] else "tie"
+    ap, bp = a.get_play(play_counts[a]), b.get_play(play_counts[b])
+    play_counts[a] += 1
+    play_counts[b] += 1
+    result = round_result(ap, bp)
     other = {"win": "loss", "loss": "win", "tie": "tie"}[result]
+    a.record_round(result)
+    b.record_round(other)
     a.record_series(result)
     b.record_series(other)
-    verb = {"win": "beats", "loss": "loses to", "tie": "ties"}[result]
-    print(f"SERIES RESULT: {a.name} {verb} {b.name} ({score['win']}-{score['loss']}-{score['tie']})")
+    outcome = "It's a tie!" if result == "tie" else f"{(a if result == 'win' else b).name} wins!"
+    print(f"Match 1: {a.name} ({names[ap]}) vs. {b.name} ({names[bp]}) - {outcome}")
     time.sleep(speed)
-
+    verb = {"win": "beats", "loss": "loses to", "tie": "ties"}[result]
+    score = {"win": "1-0-0", "loss": "0-1-0", "tie": "0-0-1"}[result]
+    print(f"SERIES RESULT: {a.name} {verb} {b.name} ({score})")
+    time.sleep(speed)
 
 def run(filename="players.csv", speed=0.25):
     """Load players, play every unique pairing, and print standings."""
@@ -109,11 +105,12 @@ def run(filename="players.csv", speed=0.25):
     if len(players) < 2:
         print("At least two valid players are required.")
         return
+    play_counts = {player: 0 for player in players}
     number = 0
     for i in range(len(players)):
         for j in range(i + 1, len(players)):
             number += 1
-            play_series(players[i], players[j], number, speed)
+            play_series(players[i], players[j], number, speed, play_counts)
 
     order = lambda p: (-p.series_wins, -p.round_wins, p.round_losses, p.name.casefold())
     print("\nPlayer           SW  SL  ST  RW  RL  RT")
@@ -125,13 +122,14 @@ def run(filename="players.csv", speed=0.25):
                      if (p.series_wins, p.round_wins, -p.round_losses) == best), key=str.casefold)
     print(f"\n{'Co-champions' if len(champs) > 1 else 'Champion'}: {', '.join(champs)}")
     series = len(players) * (len(players) - 1) // 2
-    print(f"Total Series Played: {series}\nTotal Matches Played: {series * 5}")
+    print(f"Total Series Played: {series}\nTotal Matches Played: {series}")
 
 
 if __name__ == "__main__":
     """Start the tournament with the supplied player file and pacing."""
     speed = 0.25
     run("players.csv", speed)
+
 
 
 
