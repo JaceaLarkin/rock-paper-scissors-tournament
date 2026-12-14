@@ -82,7 +82,7 @@ def play_series(a, b, number, speed, play_counts):
     """Play one match for a pair and update round and series records."""
     names = {"r": "Rock", "p": "Paper", "s": "Scissors"}
     print(f"\nSERIES {number}: {a.name} vs. {b.name}")
-    ap, bp = a.get_play(play_counts[a]), b.get_play(play_counts[b])
+    ap, bp = a.get_play(play_counts[a] + 1), b.get_play(play_counts[b] + 1)
     play_counts[a] += 1
     play_counts[b] += 1
     result = round_result(ap, bp)
